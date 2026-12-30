@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Balance exercises</title>
+<meta name="description" content="Vestibular rehabilitation exercises with animated demonstrations, a timer and tick boxes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-title" content="Balance"><meta name="theme-color" content="#0b5a60">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2)}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1415);--ink:light-dark(#1f1a1b,#f8ece8);--soft:light-dark(#5e5153,#cdb8b4);--wall:light-dark(#f7cdbd,#57352f);--pic:light-dark(#f7cdbd,#dca995);--pf:light-dark(#e9ac98,#b9806c);--floor:light-dark(#e9ac98,#43261f);--teal:light-dark(#0b5a60,#7fd3d3);--on:light-dark(#fff,#0c2b2d);--line:light-dark(#e4d3ce,#4a3835);--tint:light-dark(#fdf0eb,#2b1e1e);--red:light-dark(#b3261e,#ffb0a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1}h2{font-size:26px;line-height:1.15}h3{font-size:20px;line-height:1.25}
+.w{max-width:760px;margin:auto;padding-inline:max(16px,4vw)}
+button,select{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:2px solid var(--teal);background:transparent;padding:6px 16px;cursor:pointer}
+button.p{background:var(--teal);color:var(--on);font-weight:700}
+button[aria-pressed=true]{background:var(--teal);color:var(--on)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input[type=checkbox]{appearance:none;flex:none;width:36px;height:36px;margin:0;border:3px solid var(--teal);border-radius:9px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--teal)}
+input[type=checkbox]:checked::after{content:"";width:9px;height:18px;border:solid var(--on);border-width:0 4px 4px 0;transform:translateY(-3px) rotate(45deg)}
+.soft{color:var(--soft)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+</style></head><body>
+
+<style>
+header{padding-block:18px 14px}header .row{justify-content:space-between}
+#sess{margin-top:12px}#sess button{flex:1 1 90px;padding-inline:6px}
+#prog{height:10px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}#prog i{display:block;height:100%;background:var(--teal);width:0}
+.stage{background:var(--wall)}
+.stage .w{padding-block:0 16px}
+#vid{background:var(--pic);display:block;width:100%;max-height:52vh;min-height:220px}
+#rule{text-align:center;font-weight:700;font-size:20px;line-height:1.25;padding:12px 0 10px}
+#cue{text-align:center;font-weight:700;font-size:24px;min-height:36px;line-height:36px}
+#bar{height:8px;border-radius:4px;background:var(--floor);overflow:hidden;margin:8px 0 12px}#bar i{display:block;height:100%;width:0;background:var(--teal)}
+.stage .p{flex:1 1 180px}.stage button:not(.p):not([aria-pressed=true]){background:var(--bg)}
+.how{padding-block:20px}
+.how ul{margin:8px 0 0;padding-left:22px}
+.donebox{display:flex;align-items:center;gap:14px;border:3px solid var(--teal);border-radius:16px;padding:12px 16px;margin-top:16px;font-size:20px;font-weight:700;cursor:pointer}
+</style>
+<header class="w">
+  <div class="row"><h1>Balance exercises</h1><a href="#safety" style="color:var(--red);font-weight:700;padding:10px 0">When to stop</a></div>
+  <button id="install" class="p" hidden style="width:100%;margin-top:12px">Install on this phone</button>
+  <div id="sess" class="row" role="group" aria-label="Session"></div>
+  <div id="prog"><i></i></div><p id="count" class="soft" aria-live="polite"></p>
+  <p id="nosave" hidden style="color:var(--red)">This browser isn’t letting the page save, so ticks will be lost when you close it.</p>
+</header>
+
+<section class="stage" aria-label="Exercise demonstration"><div class="w">
+  <p id="rule"></p>
+  <svg id="vid" viewBox="0 0 360 250" role="img" aria-label="Animated demonstration"></svg>
+  <p id="cue"></p>
+  <div id="bar"><i></i></div>
+  <div class="row">
+    <button id="go" class="p">Start timer</button>
+    <button id="pause">Pause demo</button>
+    <button id="speed">Speed: slow</button>
+    <button id="sound" aria-pressed="false">Beep: off</button>
+  </div>
+</div></section>
+
+<section class="how w">
+  <h2 id="name"></h2><p id="dose" class="soft"></p>
+  <ul id="steps"></ul>
+  <label class="donebox"><input type="checkbox" id="tick"><span id="ticktext">Tick when done</span></label>
+  <div class="row" style="margin-top:12px"><button id="prev">Previous</button><button id="next" class="p" style="flex:1">Next exercise</button></div>
+</section>
+
+<style>
+.band{background:var(--tint);padding-block:28px}
+.li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.li button{flex:1;border:0;display:flex;align-items:center;gap:12px;text-align:left;padding:0;border-radius:10px}
+.li svg{width:84px;height:60px;border-radius:10px;background:var(--pic);flex:none}
+.li.now b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--teal)}
+#score{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+#score button{padding:0;font-size:22px;font-weight:700;background:var(--bg)}#score button[aria-pressed=true]{background:var(--teal)}
+</style>
+<section class="band"><div class="w">
+  <h2>This session’s checklist</h2>
+  <div id="list" style="margin-top:8px"></div>
+</div></section>
+
+<section class="w" style="padding-block:28px">
+  <h2>How dizzy did that session make you?</h2>
+  <div id="score" role="group" aria-label="Dizziness from 0 to 5"></div>
+  <div class="row soft" style="justify-content:space-between"><span>0, none</span><span>5, severe</span></div>
+  <p id="advice" aria-live="polite" style="margin-top:12px;font-weight:700"></p>
+</section>
+
+<style>
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0}
+#week div{text-align:center;font-size:15px}
+#week .col{height:110px;background:var(--line);border-radius:8px;display:flex;flex-direction:column-reverse;overflow:hidden}
+#week .col i{display:block;background:var(--teal)}
+#week b{display:block;font-size:17px}
+.set{display:flex;gap:12px;align-items:center;padding:8px 0;cursor:pointer}
+summary{cursor:pointer;font-size:22px;font-weight:700;min-height:48px;padding-block:8px}
+.f{display:grid;gap:4px;flex:1 1 200px}select{background:var(--bg);width:100%}
+</style>
+<section class="band"><div class="w">
+  <h2>Last seven days</h2>
+  <p class="soft">Bar shows how much of each day’s plan was ticked. The line below is your highest dizziness score.</p>
+  <div id="week"></div>
+  <div class="row"><button id="copy">Copy summary for my clinician</button><span id="copied" aria-live="polite"></span></div>
+  <textarea id="out" hidden readonly aria-label="Summary" style="width:100%;height:180px;margin-top:10px;font:16px/1.4 inherit;background:var(--bg);color:var(--ink)"></textarea>
+</div></section>
+
+<section class="w" style="padding-block:24px">
+  <details id="plan"><summary>My programme</summary>
+    <p class="soft">Set this up with your clinician. Start with the sitting exercises. Add standing, then moving, once the current ones feel comfortable.</p>
+    <div class="row" style="margin:14px 0;align-items:end">
+      <label class="f">Sessions a day<select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="f">Time for each exercise<select id="secs"><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option></select></label>
+    </div>
+    <div id="opts"></div>
+    <div class="row" style="margin-top:16px"><button id="wipe">Clear all my records</button><span id="sure" class="row" hidden>This can’t be undone. <button id="yes" class="p">Clear</button><button id="no">Keep</button></span></div>
+  </details>
+</section>
+
+<style>
+#safety{background:var(--teal);color:var(--on);padding-block:32px}
+#safety ul{margin:6px 0 18px;padding-left:22px}#safety h3{margin-top:18px}
+footer{padding-block:24px 48px;font-size:16px}footer a{color:var(--teal)}
+</style>
+<section id="safety"><div class="w">
+  <h2>Stay safe</h2>
+  <h3>Call 999 or go to A&amp;E if you have vertigo and any of these</h3>
+  <ul><li>Double vision or loss of vision</li><li>Hearing loss</li><li>Trouble speaking</li><li>Weakness, numbness or tingling in an arm or leg</li></ul>
+  <h3>Stop, and get advice from your clinician or NHS 111, if</h3>
+  <ul><li>You get a severe headache, keep being sick, or feel hot and shivery</li><li>You get new neck pain, faint or fall</li><li>The dizziness doesn’t settle after resting, or feels different from usual</li></ul>
+  <h3>Before you start</h3>
+  <ul><li>Use this only if a clinician has assessed your dizziness and advised exercises. Some causes need a different treatment.</li><li>Ask first if you have a neck problem, or have had recent eye, ear, neck or head surgery or injury.</li><li>Do standing exercises beside a worktop or wall, with a sturdy chair behind you. Have someone with you the first few times.</li><li>Wear flat shoes and clear the floor.</li><li>Don’t change or stop dizziness medicine without asking your doctor or pharmacist.</li></ul>
+</div></section>
+<footer class="w soft">
+  <p>Your ticks and scores stay in this app on this device. Nobody else can see them, and clearing your browser data removes them.</p>
+  <p style="margin-top:10px">General information, not a replacement for your own clinician’s advice. Exercises are based on patient leaflets from <a href="https://www.stgeorges.nhs.uk/wp-content/uploads/2019/03/Cawthorne-Cooksey-Exercises.pdf">St George’s</a>, <a href="https://www.uhs.nhs.uk/Media/UHS-website-2019/Patientinformation/Audiology/Vestibular-rehabilitation-2565-PIL.pdf">University Hospital Southampton</a> and <a href="https://www.merseycare.nhs.uk/patient-leaflets/balance-and-gait">Mersey Care</a>. Emergency advice is from the <a href="https://www.nhs.uk/conditions/vertigo/">NHS vertigo page</a>.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),{sin,cos,PI,abs,sqrt,min,max}=Math;
+/* ---------- drawing ---------- */
+const C={skin:'#d99a74',skin2:'#c2825d',hair:'#3b2723',top:'#0b5a60',top2:'#084348',leg:'#38324f',leg2:'#2a253c',shoe:'#fff6ef',wood:'#a8623f',wood2:'#864a2d',ball:'#d6322c'};
+// key frames: smooth move between [time,value] points
+const kf=(p,k)=>{for(let i=1;i<k.length;i++)if(p<=k[i][0]){const[a,x]=k[i-1],[b,y]=k[i],t=b>a?(p-a)/(b-a):1,s=t*t*(3-2*t);return x+(y-x)*s}return k[k.length-1][1]};
+const ln=(a,c,w)=>`<polyline points="${a.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const el=(x,y,a,b,c,e='')=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${a}" ry="${b}" fill="${c}" ${e}/>`;
+const re=(x,y,w,h,c,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const tx=(x,y,t,s=15)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Atkinson Hyperlegible,Verdana,sans-serif" font-weight="700" fill="#1f1a1b">${t}</text>`;
+// head and shoulders facing the viewer
+function bust({yaw=0,pitch=0,ex=0,ey=0,cross=0,sh=0,arms='',z=1.12,extra=''}){
+  const a=yaw*.75,fx=180+14*yaw,fy=118+10*pitch;
+  const eye=s=>{const x=180+48*sin(s*.42+a),y=108+20*pitch,w=max(.35,cos(s*.42+a));
+    return el(x,y,(11.5*w).toFixed(1),8,'#fff')+el(x+(ex*6-s*cross*4)*w,y+ey*4,(5.4*w).toFixed(1),5.4,'#241a18')+`<path d="M${x-12*w} ${y-14+(ey<0?-2:0)}q${12*w} -6 ${24*w} 0" stroke="${C.hair}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`};
+  const ear=s=>s*yaw>.25?'':el(180+s*52*cos(a)+(-yaw*6),118-6*pitch,7,13,C.skin2);
+  const nx=180+58*sin(a),ny=128+25*pitch,my=148+19*pitch,mx=180+46*sin(a),mw=12*cos(a);
+  return `<g transform="translate(180 250) scale(${z}) translate(-180 -250)">`
+  +`<path d="M84 262Q82 ${204+sh} 142 ${196+sh}L218 ${196+sh}Q278 ${204+sh} 276 262Z" fill="${C.top}"/>`
+  +`<path d="M158 160h44v${40+sh*.6}q-22 18 -44 0Z" fill="${C.skin2}"/>`
+  +el(180,106,55,64,C.hair)+el(180+8*yaw,122,(48-16*abs(yaw)).toFixed(1),50,C.skin2)+el(fx,fy,(46-3*abs(yaw)).toFixed(1),52,C.skin)
+  +`<path d="M${fx-46} ${fy-14}Q${fx-34} ${fy-66} ${fx+4} ${fy-60}Q${fx+42} ${fy-56} ${fx+46} ${fy-12}Q${fx+20} ${fy-34} ${fx-10} ${fy-34}Q${fx-36} ${fy-34} ${fx-46} ${fy-14}Z" fill="${C.hair}"/>`
+  +ear(-1)+ear(1)+eye(-1)+eye(1)
+  +`<path d="M${nx-2} ${ny-14}q${yaw<0?-7:7} 14 -3 16" stroke="${C.skin2}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  +`<path d="M${mx-mw} ${my}q${mw} 7 ${2*mw} 0" stroke="#8a3b34" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  +arms+'</g>'+extra}
+const ik=(a,b,l,d)=>{const x=b[0]-a[0],y=b[1]-a[1],D=min(sqrt(x*x+y*y)||1,2*l-.1),h=sqrt(l*l-D*D/4),q=sqrt(x*x+y*y)||1;return[a[0]+x/q*D/2-d*h*y/q,a[1]+y/q*D/2+d*h*x/q]};
+// whole figure, side on, facing right; x is relative to the feet
+function body({x=180,s=1,hx=0,hy=133,lean=0,feet=[[0,228],[0,228]],hands,nod=0,yaw=0,back='',front=''}){
+  const H=[hx,hy],S=[hx+62*sin(lean),hy-62*cos(lean)],L=lean*.8+nod,N=[S[0]+31*sin(L),S[1]-31*cos(L)];
+  const hd=hands||[[S[0]+6,S[1]+62],[S[0]+2,S[1]+62]];
+  const leg=(f,c)=>ln([H,ik(H,f,48,-1),f],c,19)+`<path d="M${f[0]-9} ${f[1]+9}v-10q8 -5 14 1l12 4q4 1 4 5Z" fill="${C.shoe}"/>`;
+  const arm=(h,c)=>ln([S,ik(S,h,34,1),h],c,14)+el(h[0],h[1],7.5,7.5,C.skin);
+  const fo=9-yaw*9;
+  return `<g transform="translate(${x.toFixed(1)} 0) scale(${s.toFixed(3)} 1)">${back}`+arm(hd[1],C.top2)+leg(feet[1],C.leg2)+leg(feet[0],C.leg)
+  +ln([H,S],C.top,32)+ln([S,N],C.skin2,13)
+  +`<g transform="translate(${N[0]} ${N[1]}) rotate(${L*57.3})">`+el(0,0,20,22,C.hair)+(yaw<-.6?'':el(fo,3,14,18,C.skin)+(yaw>.4?el(fo-5,0,2.2,2.6,'#241a18')+el(fo+5,0,2.2,2.6,'#241a18'):el(fo+6,0,2.2,2.6,'#241a18')+`<path d="M${fo+12} -2l6 7l-7 2Z" fill="${C.skin}"/>`))+'</g>'
+  +arm(hd[0],C.top)+front+'</g>'}
+const floor=re(0,236,360,14,"var(--pf)",0);
+const chair=(x=0)=>re(-76+x,192,56,9,C.wood)+re(-78+x,120,8,116,C.wood2)+re(-28+x,198,7,38,C.wood2);
+const arrow=(x,y,d)=>`<g transform="translate(${x} ${y}) rotate(${d})"><path d="M-26 -7H4V-19L28 0L4 19V7H-26Z" fill="#c4122f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`;
+const panel=(x,y,w,h,t)=>re(x,y,w,h,'#fff',10)+tx(x+w/2,y+18,t,14);
+// a head seen from above; d is the way the nose points (0 right, 90 down)
+const above=(x,y,d,k=1)=>`<g transform="translate(${x} ${y}) rotate(${d}) scale(${k})"><path d="M18 -8L33 0L18 8Z" fill="${C.skin}" stroke="${C.skin2}" stroke-width="2"/><circle cx="0" cy="-23" r="5" fill="${C.skin2}"/><circle cx="0" cy="23" r="5" fill="${C.skin2}"/><circle r="23" fill="${C.skin}"/><path d="M8 -21.5A23 23 0 1 0 8 21.5Q16 0 8 -21.5Z" fill="${C.hair}"/></g>`;
+const at=(x,h)=>`<g transform="translate(${x} 0)">${h}</g>`;
+const rise=u=>({hx:-46*(1-u),hy:180-47*u,lean:.75*sin(PI*u)});
+/* ---------- exercises: T = seconds per cycle at slow speed ---------- */
+const X=[
+{id:'eyeud',k:'Head still. Only your eyes move',a:[[[48,95,-90],[312,95,-90]],[[48,95,90],[312,95,90]]],st:0,n:'Eyes up and down',T:5,q:[[0,'Look up'],[.5,'Look down']],s:['Sit comfortably and keep your head still.','Move only your eyes: up, then down.','Start slowly, then speed up as it gets easier.'],
+ f:p=>bust({ey:kf(p,[[0,1],[.08,-1.1],[.5,-1.1],[.58,1.1],[1,1]]),z:1.3})},
+{id:'eyelr',k:'Head still. Only your eyes move',a:[[[48,95,180]],[[312,95,0]]],st:0,n:'Eyes side to side',T:5,q:[[0,'Look left'],[.5,'Look right']],s:['Keep your head still.','Move only your eyes: left, then right.','Copy the figure as if it were a mirror.'],
+ f:p=>bust({ex:kf(p,[[0,1],[.08,-1],[.5,-1],[.58,1],[1,1]]),z:1.3})},
+{id:'near',k:'Keep your eyes on your fingertip',a:[[[270,205,180]],[[270,205,0]]],st:0,n:'Finger near and far',T:7,q:[[0,'Finger comes closer'],[.5,'Finger moves away']],s:['Hold one finger at arm’s length, about 60 cm away.','Bring it in to about 30 cm, then back out.','Keep looking at your fingertip the whole time.'],
+ f:p=>{const u=kf(p,[[0,0],[.42,1],[.5,1],[.92,0],[1,0]]),h=66-26*u,X0=95,Z=1.75,fx=X0+h*Z,ey=20+43*Z;return `<g transform="translate(${X0} 20) scale(${Z})">`+body({x:0,hands:[[h,56],[22,128]],front:ln([[h,54],[h,42]],C.skin,6)})+'</g>'+`<path d="M${X0+22*Z} ${ey-8}H${fx-7}" stroke="#c4122f" stroke-width="4" stroke-dasharray="7 6"/>`+tx(270,52,u>.9?'30 cm':u<.1?'60 cm':u>0&&p<.45?'Closer':'Further away',22)}},
+{id:'nod',k:'Bend your whole head, down then up',a:[[[60,110,90],[300,110,90]],[[60,110,-90],[300,110,-90]]],st:0,n:'Head forward and back',T:6,q:[[0,'Head down'],[.5,'Head up']],s:['Bend your head forward, then gently back.','Stay within a range that is comfortable for your neck.','Later, if your clinician agrees, try it with eyes closed.'],
+ f:p=>bust({pitch:kf(p,[[0,-.8],[.2,1],[.5,1],[.7,-.8],[1,-.8]])})},
+{id:'turn',k:'Turn your head. Your eyes go with it',a:[[[55,95,180]],[[305,95,0]]],st:0,n:'Head side to side',T:6,q:[[0,'Turn left'],[.5,'Turn right']],s:['Turn your head to one side, then the other.','Let your eyes move with your head.','Later, if your clinician agrees, try it with eyes closed.'],
+ f:p=>bust({yaw:kf(p,[[0,1],[.2,-1],[.5,-1],[.7,1],[1,1]])})},
+{id:'vorh',k:'Head turns. Eyes stay on the letter',a:[[[28,50,180]],[[192,50,0]]],st:0,n:'Steady gaze, head turning',T:3,q:[[0,'Head left, eyes on the letter'],[.5,'Head right, eyes on the letter']],s:['Fix a letter at eye level, at arm’s length or on a wall.','Keep your eyes on the letter while your head makes small turns.','If the letter blurs, slow down. If it stays sharp, go a little faster.'],
+ f:p=>{const y=-.6*sin(2*PI*p);return at(-72,bust({yaw:y,ex:-y*1.4,z:1.05}))+panel(226,14,124,222,'From above')+`<path d="M288 104V186" stroke="#c4122f" stroke-width="4" stroke-dasharray="7 6"/>`+above(288,76,90-y*45)+re(262,188,52,38,'#1f1a1b',5)+`<text x="288" y="218" font-size="30" text-anchor="middle" font-weight="700" fill="#fff" font-family="Verdana,sans-serif">E</text>`}},
+{id:'should',k:'Lift both shoulders, then relax',a:[[[60,120,-90],[300,120,-90]],[[60,120,90],[300,120,90]]],st:0,n:'Shoulder shrugs',T:4,q:[[0,'Shoulders up'],[.5,'Let them drop']],s:['Lift both shoulders towards your ears, then relax.','Then circle them slowly, forwards and backwards.','Breathe normally.'],
+ f:p=>bust({sh:kf(p,[[0,0],[.25,-22],[.5,-22],[.75,4],[1,0]])})},
+{id:'pick',k:'Stay seated. Bend, pick up, sit up',a:[[[290,130,90]],[],[[290,130,-90]]],st:0,n:'Pick up from the floor',T:8,q:[[0,'Bend down'],[.35,'Pick it up'],[.45,'Sit up']],s:['Sit on a sturdy chair with both feet flat.','Bend forward, pick up an object, and sit up again.','Then bend down and put it back. Go slowly.'],
+ f:p=>{const u=kf(p,[[0,0],[.35,1],[.45,1],[.8,0],[1,0]]),got=p>.4,l=1.32*u,S=[-46+62*sin(l),180-62*cos(l)],h=[S[0]+(34*(1-u)+40*u),S[1]+(38*(1-u)+44*u)];return floor+body({x:170,hx:-46,hy:180,lean:l,hands:[h,[S[0]+30,S[1]+44]],nod:-.25*u,back:chair(),front:got?re(h[0]-9,h[1]-2,18,18,C.ball,4):''})+(got?'':re(217,218,18,18,C.ball,4))}},
+{id:'sts',k:'Sturdy chair. Stand up, then sit down slowly',a:[[[285,120,-90]],[[285,120,90]]],st:1,n:'Sit to stand',T:7,q:[[0,'Stand up'],[.5,'Sit down']],s:['Use a sturdy chair that won’t slide, against a wall.','Lean forward, stand up, pause, then sit down with control.','Begin with eyes open. Try eyes closed only with someone beside you.'],
+ f:p=>{const u=kf(p,[[0,0],[.3,1],[.5,1],[.85,0],[1,0]]);return floor+body({x:190,...rise(u),back:chair()})}},
+{id:'ball',k:'Hand to hand. Eyes follow the ball',a:[],st:1,n:'Ball above eye level',T:3,q:[[0,'Throw across'],[.5,'Throw back']],s:['Stand with a chair behind you.','Toss a small soft ball from hand to hand, above eye level.','Follow the ball with your eyes.'],
+ f:p=>{const r=p<.5,u=r?p*2:2-p*2,x=92+176*u,y=50-160*u*(1-u),m=(a,b)=>ln([[a,218],[b,150],[b+(a<180?6:-6),82]],C.top2,24)+el(b+(a<180?6:-6),76,12,12,C.skin);return bust({z:.95,ex:(x-180)/88,ey:-1,arms:m(108,86)+m(252,274)+`<path d="M92 50Q180 -30 268 50" fill="none" stroke="#c4122f" stroke-width="3" stroke-dasharray="6 7"/>`+el(x,y,12,12,C.ball),extra:`<path d="M6 113H62M298 113H354" stroke="#1f1a1b" stroke-width="3" stroke-dasharray="6 5"/>`+tx(321,104,'Eye level')})}},
+{id:'tandem',k:'One foot in front of the other. Hold',a:[],st:1,n:'Heel-to-toe stand',T:8,q:[[0,'Hold steady'],[.5,'Keep breathing']],s:['Stand beside a worktop, with your hand just above it.','Put one foot directly in front of the other. If that’s too hard, stand with feet together.','Hold for 10 to 30 seconds, then swap feet.'],
+ f:p=>floor+re(226,140,134,10,C.wood)+re(236,150,124,86,C.wood2,0)+body({x:176,hx:1.5*sin(2*PI*p),lean:.025*sin(2*PI*p+1),feet:[[14,228],[-15,228]],hands:[[58,130],[-6,133]]})+tx(300,130,'Worktop')+panel(12,14,112,150,'Your feet')+[42,102].map((y,i)=>`<g transform="translate(68 ${y})"><path d="M-13 14Q-15 0 0 0Q15 0 13 16Q9 28 10 44Q10 56 0 56Q-10 56 -10 44Q-9 28 -13 14Z" fill="${i?C.leg2:C.top}"/></g>`).join('')},
+{id:'ststurn',k:'Stand up, turn right round, sit down',a:[[[295,120,-90]],[['turn']],[[295,120,90]]],st:1,n:'Stand, turn, sit',T:11,q:[[0,'Stand up'],[.27,'Turn right round'],[.65,'Sit down']],s:['Stand up from a sturdy chair.','Turn all the way round on the spot with small steps, then sit.','Turn the other way next time.'],
+ f:p=>{const u=kf(p,[[0,0],[.2,1],[.7,1],[.92,0],[1,0]]),c=cos(kf(p,[[0,0],[.27,0],[.62,2*PI],[1,2*PI]])),s=abs(c)<.4?(c<0?-.4:.4):c,k=p>.27&&p<.62?4*abs(sin(p*60)):0;return floor+at(190,chair())+body({x:190,s,...rise(u),feet:[[0,228-k],[0,228]]})}},
+{id:'walk',k:'Walk slowly, turning your head side to side',a:[],st:2,n:'Walk with head turns',T:12,q:[[0,'Walk, look to one side'],[.25,'Look to the other side'],[.5,'Turn and walk back'],[.75,'Look to the other side']],s:['Walk across a clear room or along a hallway wall.','Turn your head slowly from side to side as you walk.','Begin with no head turns if you feel unsteady.'],
+ f:p=>{const r=p<.5,u=r?p*2:2-p*2,g=p*12*PI*1.1,ft=o=>[26*cos(g+o),228-10*max(0,-sin(g+o))],w=sin(4*PI*p);return floor+panel(108,6,144,78,'Your head')+above(180,56,r?45*w:180-45*w,.8)+'<g transform="translate(58 76) scale(.68)">'+body({x:60+240*u,s:r?1:-1,hy:136+2*cos(2*g),feet:[ft(0),ft(PI)],hands:[[-18*cos(g)+4,132],[18*cos(g)+4,132]],yaw:w})+'</g>'}},
+{id:'step',k:'Hold the rail. Up one step, then back down',a:[[[70,110,-90]],[[70,110,90]]],st:2,n:'Step up and down',T:8,q:[[0,'Step up'],[.5,'Step down']],s:['Use a bottom stair and hold the rail.','Step up with one foot, then the other. Step back down the same way.','Change the leading foot halfway through.'],
+ f:p=>{const a=kf(p,[[0,0],[.18,1],[.5,1],[.68,0],[1,0]]),b=kf(p,[[0,0],[.2,0],[.38,1],[.7,1],[.88,0],[1,0]]),F=u=>[44*u,228-26*u-14*sin(PI*u)],y=133-26*min(a,b),h=22*(a+b);return floor+'<g transform="translate(18 24) scale(.9)">'+re(182,210,220,26,C.wood,2)+re(182,210,220,5,C.wood2,2)+ln([[222,112],[350,60]],C.wood2,9)+ln([[222,112],[222,210]],C.wood2,7)+ln([[338,66],[338,210]],C.wood2,7)+body({x:152,hx:h,hy:y,lean:.1,feet:[F(a),F(b)],hands:[[72+h*.3,111-h*.12],[h+2,y-2]]})+'</g>'}}
+];
+const cueAt=(e,p)=>{let i=0;e.q.forEach((c,k)=>{if(p>=c[0])i=k});return i};
+const TURN=`<g transform="translate(295 110)"><path d="M26 -12A29 29 0 1 0 28 9" fill="none" stroke="#fff" stroke-width="15"/><path d="M26 -12A29 29 0 1 0 28 9" fill="none" stroke="#c4122f" stroke-width="9"/><path d="M10 -10H42L30 -32Z" fill="#c4122f" stroke="#fff" stroke-width="2" transform="rotate(170 27 -14)"/></g>`;
+const pic=(e,p)=>e.f(p)+(e.a[cueAt(e,p)]||[]).map(a=>a[0]=='turn'?TURN:arrow(...a)).join('');
+const ST=['Sitting','Standing','Moving'];
+/* ---------- saved state ---------- */
+const K='balance-exercises-v1',day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,0),String(d.getDate()).padStart(2,0)].join('-')};
+const fresh=()=>({n:3,secs:30,on:X.filter(e=>e.st==0).map(e=>e.id),sp:0,snd:false,log:{}});
+let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));$('nosave').hidden=true}catch{$('nosave').hidden=false}};
+const names=()=>[,['Today'],['Morning','Evening'],['Morning','Midday','Evening'],['First','Second','Third','Fourth'],['First','Second','Third','Fourth','Fifth']][S.n];
+const plan=()=>X.filter(e=>S.on.includes(e.id));
+const peek=(d,i)=>S.log[d]?.[i]||{d:[],r:null};
+const rec=()=>{const d=S.log[today]??={};return d[ses]??={d:[],r:null}};
+const doneIn=(d,i)=>plan().filter(e=>peek(d,i).d.includes(e.id)).length;
+let today=day(),ses=0,cur=plan()[0];
+const firstOpen=()=>{for(let i=0;i<S.n;i++)if(doneIn(today,i)<plan().length)return i;return S.n-1};
+/* ---------- player ---------- */
+const SP=[['slow',1],['medium',1.5],['fast',2.2]];
+let phase=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,run=null,last=0,cueI=-1,ac;
+const beep=(f=660,t=.07)=>{if(!S.snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)};
+const wake=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
+function draw(){
+  $('vid').innerHTML=pic(cur,phase);
+  const i=cueAt(cur,phase);
+  const ready=run&&run.pre>0;
+  if(i!==cueI){cueI=i;if(run&&!ready&&playing)beep(i%2?520:660)}
+  const t=ready?'Get ready: '+Math.ceil(run.pre):cur.q[i][1];if($('cue').textContent!==t)$('cue').textContent=t;
+}
+function buttons(){$('go').textContent=run?'Stop timer':`Start ${S.secs==60?'1 minute':S.secs+' second'} timer`;$('pause').textContent=playing?'Pause':'Play demo';$('speed').textContent='Speed: '+SP[S.sp][0];$('sound').textContent='Beep: '+(S.snd?'on':'off');$('sound').setAttribute('aria-pressed',S.snd)}
+function tick(t){
+  requestAnimationFrame(tick);const dt=min(.1,(t-last)/1000);if(t-last<30)return;last=t;
+  if(!playing)return;
+  if(run){if(run.pre>0){run.pre-=dt;phase=0;if(run.pre<=0){cueI=-1}}
+    else{run.left-=dt;$('bar').firstChild.style.width=100*(1-max(0,run.left)/S.secs)+'%';$('go').textContent=`Stop, ${Math.ceil(max(0,run.left))} s left`;
+      if(run.left<=0){run=null;beep(880,.5);playing=false;buttons();$('ticktext').textContent='Time’s up. Tick to confirm it’s done';$('cue').textContent='Finished. Rest until any dizziness settles';return}}}
+  if(!run||run.pre<=0)phase=(phase+dt*SP[S.sp][1]/cur.T)%1;
+  draw()}
+function pick(e,scroll){cur=e;phase=0;cueI=-1;run=null;$('bar').firstChild.style.width=0;playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;show();if(scroll)document.querySelector('.stage').scrollIntoView()}
+/* ---------- page ---------- */
+const thumb=Object.fromEntries(X.map(e=>[e.id,pic(e,{eyeud:.3,sts:.12,ststurn:.25,walk:.2,step:.2,ball:.2,pick:.25,vorh:.2,near:.3}[e.id]??.35)]));
+function show(){
+  const P=plan(),r=peek(today,ses),dn=doneIn(today,ses);
+  $('sess').innerHTML=names().map((n,i)=>`<button id="s${i}" data-s="${i}" aria-pressed="${i==ses}">${n}${P.length&&doneIn(today,i)==P.length?' ✓':''}</button>`).join('');
+  $('prog').firstChild.style.width=100*dn/(P.length||1)+'%';
+  $('count').textContent=dn==P.length?'All done for this session. Now score your dizziness below.':`${dn} of ${P.length} exercises done`;
+  $('name').textContent=cur.n;$('rule').textContent=cur.k;$('dose').textContent=`${ST[cur.st]}, ${S.secs==60?'1 minute':S.secs+' seconds'}`;
+  $('steps').innerHTML=cur.s.map(x=>`<li>${x}</li>`).join('');
+  const d=r.d.includes(cur.id);$('tick').checked=d;$('ticktext').textContent=d?'Done':'Tick when done';
+  $('list').innerHTML=P.map(e=>`<div class="li ${e==cur?'now':''}"><button id="b-${e.id}" data-e="${e.id}"><svg viewBox="0 0 360 250" aria-hidden="true">${thumb[e.id]}</svg><span><b>${e.n}</b><br><span class="soft">${ST[e.st]}</span></span></button><input type="checkbox" id="c-${e.id}" data-c="${e.id}" aria-label="${e.n} done" ${r.d.includes(e.id)?'checked':''}></div>`).join('');
+  $('score').innerHTML=[0,1,2,3,4,5].map(i=>`<button id="r${i}" data-r="${i}" aria-pressed="${r.r===i}">${i}</button>`).join('');
+  $('advice').textContent=r.r==null?'':['No symptoms. If that keeps happening, ask your clinician about making it harder: a little faster, or the next stage.','About right. Mild dizziness that soon settles is what you’re aiming for.','About right. Mild dizziness that soon settles is what you’re aiming for.','A bit much. Next time go slower or do less of each exercise.','Too much. Rest now, and do a shorter, slower session next time. Speak to your clinician if this keeps happening.','Too much. Stop and rest. Speak to your clinician before the next session, and check “When to stop”.'][r.r];
+  week();buttons();draw();
+}
+const pct=k=>{const D=S.log[k]||{};let s=0;for(let i=0;i<S.n;i++)s+=min(1,(D[i]?.d.length||0)/(D[i]?.t||plan().length||1));return s/S.n};
+const top5=k=>{const v=Object.values(S.log[k]||{}).map(x=>x.r).filter(x=>x!=null);return v.length?max(...v):null};
+function week(){$('week').innerHTML=[6,5,4,3,2,1,0].map(o=>{const k=day(o),d=new Date();d.setDate(d.getDate()-o);const c=Math.round(100*pct(k)),t=top5(k);return`<div><span class="col" role="img" aria-label="${c}% done"><i style="height:${c}%"></i></span><b>${o?d.toLocaleDateString('en-GB',{weekday:'short'}):'Today'}</b>${t==null?'–':t+'/5'}</div>`}).join('')}
+function setTick(id,v){const r=rec();r.d=r.d.filter(x=>x!=id);if(v)r.d.push(id);r.t=plan().length;save();show()}
+const refocus=f=>{const id=document.activeElement?.id;f();if(id)$(id)?.focus({preventScroll:true})};
+const step=k=>{const P=plan(),i=P.indexOf(cur);pick(P[(i+k+P.length)%P.length],true)};
+$('sess').onclick=e=>{const b=e.target.closest('[data-s]');if(b)refocus(()=>{ses=+b.dataset.s;pick(plan().find(x=>!peek(today,ses).d.includes(x.id))||plan()[0])})};
+$('list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)pick(X.find(x=>x.id==b.dataset.e),true)};
+$('list').onchange=e=>refocus(()=>setTick(e.target.dataset.c,e.target.checked));
+$('tick').onchange=e=>setTick(cur.id,e.target.checked);
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('score').onclick=e=>{const b=e.target.closest('[data-r]');if(b)refocus(()=>{const r=rec(),v=+b.dataset.r;r.r=r.r===v?null:v;r.t??=plan().length;save();show()})};
+$('go').onclick=()=>{wake();cueI=-1;$('bar').firstChild.style.width=0;if(run)run=null;else{run={pre:3,left:S.secs};phase=0;playing=true;$('ticktext').textContent=$('tick').checked?'Done':'Tick when done'}buttons();draw()};
+$('pause').onclick=()=>{playing=!playing;buttons();if(run)$('go').textContent=`Stop, ${Math.ceil(run.left)} s left`;draw()};
+$('speed').onclick=()=>{S.sp=(S.sp+1)%3;save();$('speed').textContent='Speed: '+SP[S.sp][0]};
+$('sound').onclick=()=>{wake();S.snd=!S.snd;save();$('sound').textContent='Beep: '+(S.snd?'on':'off');$('sound').setAttribute('aria-pressed',S.snd);beep()};
+/* programme */
+function opts(){$('n').value=S.n;$('secs').value=S.secs;$('opts').innerHTML=ST.map((s,i)=>`<h3 style="margin-top:16px">${s}</h3>`+X.filter(e=>e.st==i).map(e=>`<label class="set"><input type="checkbox" id="o-${e.id}" data-o="${e.id}" ${S.on.includes(e.id)?'checked':''}>${e.n}</label>`).join('')).join('')}
+$('opts').onchange=e=>{const id=e.target.dataset.o,on=S.on.filter(x=>x!=id);if(e.target.checked)on.push(id);if(!on.length){e.target.checked=true;return}S.on=on;save();if(!S.on.includes(cur.id))pick(plan()[0]);else show()};
+$('n').onchange=e=>{S.n=+e.target.value;ses=min(ses,S.n-1);save();show()};
+$('secs').onchange=e=>{S.secs=+e.target.value;run=null;$('bar').firstChild.style.width=0;save();show()};
+$('wipe').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;
+$('yes').onclick=()=>{S.log={};save();$('sure').hidden=true;ses=0;show()};
+$('copy').onclick=async()=>{
+  const t='Balance exercises, last 7 days\n'+[6,5,4,3,2,1,0].map(o=>{const k=day(o),v=top5(k);return`${k.split('-').reverse().join('/')}: ${Math.round(100*pct(k))}% of plan done, highest dizziness ${v==null?'not scored':v+'/5'}`}).join('\n')+`\nPlan: ${S.n} a day, ${S.secs} seconds each: ${plan().map(e=>e.n).join(', ')}`;
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied'}catch{$('out').hidden=false;$('out').value=t;$('out').select();$('copied').textContent='Select the text below and copy it'}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!=today){today=day();ses=0;show()}});
+ses=firstOpen();cur=plan().find(x=>!peek(today,ses).d.includes(x.id))||plan()[0];
+opts();show();requestAnimationFrame(tick);
+/* install and offline use */
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+$('install').onclick=async()=>{$('install').hidden=true;await ask?.prompt();ask=null};
+addEventListener('appinstalled',()=>$('install').hidden=true);
+navigator.storage?.persist?.().catch(()=>{});
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+
+}
+</script></body></html>
