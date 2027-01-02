@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -88,6 +89,14 @@ public class MainActivity extends Activity {
     }
 
     private class Client extends WebViewClient {
+        // Android can stop the page's process, for example when memory is low. Saved ticks survive,
+        // so reopen the page instead of letting the whole app close.
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (!isFinishing() && !isDestroyed()) recreate();
+            return true;
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
