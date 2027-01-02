@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+// The web page in the repository root is the single source; it is copied in at build time.
+def web = tasks.register('copyWeb', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'privacy.html', 'fonts/**', 'icons/**'
+    }
+    into layout.buildDirectory.dir('web/www')
+}
+
+def signing = new Properties()
+def signingFile = file(System.getenv('SIGNING_PROPERTIES') ?: 'signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'io.github.quinoteol_hue.balance'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.quinoteol_hue.balance'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (signing.storeFile) {
+            upload {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.findByName('upload') } }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('web')]
+}
+tasks.named('preBuild') { dependsOn web }
